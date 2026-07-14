@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kolay Teklif Paneli</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">K</span>
+      <strong>TEKLIF SISTEMI</strong>
+    </div>
+
+    <nav class="menu" aria-label="Ana menu">
+      <span class="menu-title">ANA SAYFA</span>
+      <button class="menu-item">Ana Sayfa</button>
+      <span class="menu-title">TEKLIF ISLEMLERI</span>
+      <button class="menu-item active">Yeni Teklif Olustur</button>
+      <button class="menu-item">Tekliflerim</button>
+      <button class="menu-item">Taslaklar</button>
+      <button class="menu-item">Onay Bekleyenler</button>
+      <button class="menu-item">Arsiv</button>
+      <span class="menu-title">FIYAT LISTELERI</span>
+      <button class="menu-item">Fiyat Listeleri</button>
+      <button class="menu-item">Yeni Fiyat Listesi</button>
+      <button class="menu-item">Fiyat Listesi Gruplari</button>
+      <span class="menu-title">RAPORLAR</span>
+      <button class="menu-item">Teklif Raporlari</button>
+      <button class="menu-item">Urun Analizleri</button>
+      <span class="menu-title">SISTEM YONETIMI</span>
+      <button class="menu-item">Kullanicilar</button>
+      <button class="menu-item">Ayarlar</button>
+      <button class="menu-item">Islem Loglari</button>
+    </nav>
+  </aside>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="title-row">
+        <button class="icon-button" title="Geri" aria-label="Geri">&lt;</button>
+        <h1>Yeni Teklif Olustur</h1>
+      </div>
+      <div class="top-actions">
+        <button class="icon-button" title="Bildirimler" aria-label="Bildirimler">!</button>
+        <button class="icon-button" title="Yardim" aria-label="Yardim">?</button>
+        <div class="user-chip">
+          <span class="avatar">Y</span>
+          <span>Merhaba,<strong>Yonetici</strong></span>
+        </div>
+      </div>
+    </header>
+
+    <section class="steps" aria-label="Teklif adimlari">
+      <div class="step active"><span>1</span><b>Icerik Okuma</b><small>Excel, gorsel veya metin</small></div>
+      <div class="line"></div>
+      <div class="step current"><span>2</span><b>Urun Eslestirme</b><small>Urunler ve adetler</small></div>
+      <div class="line"></div>
+      <div class="step"><span>3</span><b>Fiyatlandirma</b><small>Fiyat listesi ve iskonto</small></div>
+      <div class="line"></div>
+      <div class="step"><span>4</span><b>Eklentiler</b><small>KDV, vade farki vb.</small></div>
+      <div class="line"></div>
+      <div class="step"><span>5</span><b>Teklif Olustur</b><small>Onay ve kaydet</small></div>
+    </section>
+
+    <section class="workspace">
+      <aside class="panel intake">
+        <div class="panel-head">
+          <h2>Icerik Yukle</h2>
+          <p>Musteriden gelen icerikleri yukleyin</p>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-mode="excel">Excel Dosyasi</button>
+          <button class="tab" data-mode="image">Gorsel</button>
+          <button class="tab" data-mode="text">Metin</button>
+        </div>
+
+        <label class="drop-zone" for="sourceFile">
+          <input id="sourceFile" type="file" accept=".csv,.txt,.xlsx,.xls,.jpg,.jpeg,.png">
+          <span class="upload-icon">^</span>
+          <strong>Dosyanizi surukleyin veya secin</strong>
+          <small>.xlsx, .csv, .txt, .jpg, .png desteklenir</small>
+          <span class="primary small">Dosya Sec</span>
+        </label>
+
+        <textarea id="pasteText" class="paste-box" placeholder="Ornek: ABC 16A Sigorta 10 adet&#10;XYZ 3 Faz Kontaktor 5"></textarea>
+
+        <div class="subsection">
+          <h3>Yuklenen Icerik</h3>
+          <div id="loadedFile" class="file-row muted">Henuz dosya yuklenmedi</div>
+        </div>
+
+        <div class="subsection">
+          <h3>Okunan Icerik Onizleme</h3>
+          <div class="mini-table">
+            <div class="mini-head"><span>Urun Aciklamasi</span><span>Adet</span></div>
+            <div id="previewRows"></div>
+          </div>
+        </div>
+
+        <div class="success-box">
+          <span>OK</span>
+          <div><b>Tespit Edilen Urun: <strong id="detectedCount">0</strong></b><small>Toplam Satir: <strong id="lineCount">0</strong></small></div>
+        </div>
+      </aside>
+
+      <section class="main-column">
+        <section class="panel matcher">
+          <div class="panel-head compact">
+            <div>
+              <h2>Urun Eslestirme</h2>
+              <p>Sistem tarafindan tespit edilen urunler</p>
+            </div>
+            <button id="autoMatch" class="secondary">Eslestirmeleri Yenile</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Tespit Edilen Urun</th>
+                  <th>Eslesen Urun</th>
+                  <th>Adet</th>
+                  <th>Durum</th>
+                </tr>
+              </thead>
+              <tbody id="matchRows"></tbody>
+            </table>
+          </div>
+
+          <div id="matchNotice" class="notice">Icerik bekleniyor.</div>
+        </section>
+
+        <section class="panel pricing">
+          <div class="panel-head">
+            <h2>Fiyat Listesi Secimi</h2>
+            <p>Uygulanacak fiyat listesini secin</p>
+          </div>
+
+          <div class="pricing-grid">
+            <div class="form-area">
+              <div class="form-grid">
+                <label>Fiyat Listesi
+                  <select id="priceList"></select>
+                </label>
+                <label>Para Birimi
+                  <select id="currency">
+                    <option value="TRY">TRY - Turk Lirasi</option>
+                    <option value="USD">USD - Amerikan Dolari</option>
+                    <option value="EUR">EUR - Euro</option>
+                  </select>
+                </label>
+              </div>
+              <p class="validity" id="validityText"></p>
+
+              <fieldset class="discount-box">
+                <legend>Iskonto Uygulama</legend>
+                <label class="radio-row"><input type="radio" name="discountMode" value="general" checked> Genel iskonto <input id="generalDiscount" type="number" min="0" max="100" value="15"></label>
+                <label class="radio-row"><input type="radio" name="discountMode" value="product"> Urun bazli iskonto <button class="ghost" type="button">Duzenle</button></label>
+                <label class="radio-row"><input type="radio" name="discountMode" value="quantity"> Miktar bazli iskonto <button class="ghost" type="button">Duzenle</button></label>
+              </fieldset>
+            </div>
+
+            <div class="totals">
+              <div><span>Iskonto Oncesi Toplam</span><strong id="subtotal">0,00 TRY</strong></div>
+              <div><span>Uygulanan Iskonto (%)</span><strong id="discountRate">0,00 %</strong></div>
+              <div><span>Iskonto Tutari</span><strong id="discountAmount">0,00 TRY</strong></div>
+              <div class="highlight"><span>Iskonto Sonrasi Toplam</span><strong id="afterDiscount">0,00 TRY</strong></div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <aside class="panel summary">
+        <div class="panel-head">
+          <h2>Eklentiler</h2>
+          <p>KDV, vade farki ve diger eklemeler</p>
+        </div>
+
+        <div class="form-grid one">
+          <label>KDV Orani
+            <select id="vatRate">
+              <option value="20">%20</option>
+              <option value="10">%10</option>
+              <option value="1">%1</option>
+              <option value="0">%0</option>
+            </select>
+          </label>
+          <output id="vatAmount">0,00 TRY</output>
+
+          <label>Vade Farki Orani
+            <select id="termRate">
+              <option value="2">%2</option>
+              <option value="3">%3</option>
+              <option value="5">%5</option>
+              <option value="0">%0</option>
+            </select>
+          </label>
+          <output id="termAmount">0,00 TRY</output>
+
+          <label>Diger Masraflar
+            <input id="otherCosts" type="number" min="0" value="0">
+          </label>
+          <output id="otherAmount">0,00 TRY</output>
+        </div>
+
+        <div class="grand-total">
+          <span>Genel Toplam</span>
+          <strong id="grandTotal">0,00 TRY</strong>
+          <small id="grandText">Yalniz: Sifir TL.</small>
+        </div>
+
+        <div class="subsection">
+          <h3>Vade Secimi</h3>
+          <div class="form-grid">
+            <label>Vade Suresi
+              <select id="termDays">
+                <option value="30">30 Gun</option>
+                <option value="45">45 Gun</option>
+                <option value="60">60 Gun</option>
+                <option value="90">90 Gun</option>
+              </select>
+            </label>
+            <label>Vade Bitis Tarihi
+              <input id="dueDate" type="date">
+            </label>
+          </div>
+          <label>Odeme Sekli
+            <select id="paymentMethod">
+              <option>Havale / EFT</option>
+              <option>Kredi Karti</option>
+              <option>Cek</option>
+              <option>Acik Hesap</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="subsection">
+          <h3>Teklif Notu</h3>
+          <textarea id="offerNote">Teklifimiz 14.05.2024 tarihine kadar gecerlidir.
+Teslim suresi: 3-5 is gunu</textarea>
+        </div>
+
+        <div class="actions">
+          <button id="saveDraft" class="secondary">Taslak Olarak Kaydet</button>
+          <button id="createOffer" class="primary">Teklifi Olustur</button>
+        </div>
+      </aside>
+    </section>
+
+    <section class="bottom-grid">
+      <section class="panel price-library">
+        <div class="panel-head compact">
+          <div>
+            <h2>Fiyat Listelerim</h2>
+            <p>Sistemde kayitli fiyat listelerinizi yonetin</p>
+          </div>
+          <button id="addList" class="primary small">+ Yeni Fiyat Listesi Yukle</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Fiyat Listesi Adi</th><th>Para Birimi</th><th>Gecerlilik Tarihi</th><th>Aciklama</th><th>Durum</th><th>Islemler</th></tr>
+            </thead>
+            <tbody id="priceListRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel upload-price">
+        <div class="panel-head">
+          <h2>Fiyat Listesi Yukle</h2>
+          <p>Excel formatinda fiyat listenizi yukleyin</p>
+        </div>
+        <label class="price-drop" for="priceFile">
+          <input id="priceFile" type="file" accept=".csv,.txt,.xlsx,.xls">
+          <span class="excel-icon">X</span>
+          <strong>Excel Dosyasi Sec</strong>
+          <small>.xlsx formati onerilir</small>
+          <em>Kolonlar: Urun Kodu | Urun Adi | Birim | Fiyat</em>
+        </label>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
